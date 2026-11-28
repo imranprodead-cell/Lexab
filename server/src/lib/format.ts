@@ -66,3 +66,18 @@ export function looksUzbekLatin(s: string): boolean {
 export function looksUzbekCyrillic(s: string): boolean {
   return (s.match(/[ўқғҳ]/gi) ?? []).length >= 4;
 }
+
+/** Короткое сообщение в чат на узбекской КИРИЛЛИЦЕ (вопрос в одну строку —
+ *  порог looksUzbekCyrillic для него слишком высок). ў и ҳ есть только в
+ *  узбекском; қ и ғ — ещё и в казахском, поэтому они считаются, только если
+ *  нет казахских ә/ө/ұ/ү/ң/һ/і. Без особых букв — по частотным узбекским
+ *  словам (в русском таких нет). Латиницы больше кириллицы — не кириллица. */
+export function isUzbekCyrillicMessage(s: string): boolean {
+  const cyr = (s.match(/\p{Script=Cyrillic}/gu) ?? []).length;
+  const lat = (s.match(/[a-z]/gi) ?? []).length;
+  if (cyr === 0 || lat > cyr) return false;
+  if (/[ўҳ]/i.test(s)) return true;
+  if (/[әөұүңһі]/i.test(s)) return false;
+  if (/[қғ]/i.test(s)) return true;
+  return /(?<!\p{L})(?:нима|нега|керак|учун|шартнома\p{L}*|мумкинми|ёки|билан|эмас|салом|ассалому|алайкум)(?!\p{L})/iu.test(s);
+}

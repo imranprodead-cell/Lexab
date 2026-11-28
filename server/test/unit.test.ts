@@ -6,7 +6,7 @@ import { extractJsonObject, isDeepSeekModel } from '../src/llm.ts';
 import { MODELS, noThinking, serverFallback } from '../src/models.ts';
 import zlib from 'node:zlib';
 import { ALLOWED_EXTENSIONS, extractText, fileExtension, usablePdfText, verifyFileSignature, zipRealDecompressedSize } from '../src/extract.ts';
-import { formatSize, relativeTimeRu } from '../src/lib/format.ts';
+import { formatSize, isUzbekCyrillicMessage, relativeTimeRu } from '../src/lib/format.ts';
 import { newId } from '../src/lib/ids.ts';
 import { hashPassword, verifyPassword } from '../src/lib/passwords.ts';
 import { buildSimplePdf } from '../src/lib/pdf.ts';
@@ -575,4 +575,23 @@ test('backup codes: hash is stable, distinct, and case/space-insensitive', async
   assert.equal(h, hashBackupCode(codes[0].toUpperCase()), 'case-insensitive');
   assert.equal(h, hashBackupCode(` ${codes[0]} `), 'trims whitespace');
   assert.notEqual(h, hashBackupCode(codes[1]), 'different codes → different hashes');
+});
+
+test('isUzbekCyrillicMessage: узбекская кириллица — да; русский, казахский, латиница — нет', () => {
+  // Узбекская кириллица — короткие вопросы
+  assert.equal(isUzbekCyrillicMessage('Шартнома бузилса нима қилиш керак?'), true);
+  assert.equal(isUzbekCyrillicMessage('Ижара шартномасини муддатидан олдин бекор қилиш мумкинми?'), true);
+  assert.equal(isUzbekCyrillicMessage('Неустойка ҳақида маълумот беринг'), true);
+  assert.equal(isUzbekCyrillicMessage('Ишчини ишдан бўшатиш тартиби'), true);
+  assert.equal(isUzbekCyrillicMessage('Шартнома нима учун керак'), true);
+  assert.equal(isUzbekCyrillicMessage('Ассалому алайкум'), true);
+  // Русский — нет
+  assert.equal(isUzbekCyrillicMessage('Можно ли расторгнуть договор аренды досрочно?'), false);
+  assert.equal(isUzbekCyrillicMessage('Какая неустойка по ст. 260 ГК РУз?'), false);
+  // Казахский (тоже есть қ и ғ) — нет
+  assert.equal(isUzbekCyrillicMessage('Шартты бұзғаны үшін қандай айыппұл төленеді?'), false);
+  // Узбекская латиница и английский — нет
+  assert.equal(isUzbekCyrillicMessage('Shartnomani muddatidan oldin bekor qilish mumkinmi?'), false);
+  assert.equal(isUzbekCyrillicMessage('Can I terminate the lease early?'), false);
+  assert.equal(isUzbekCyrillicMessage(''), false);
 });

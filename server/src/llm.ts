@@ -30,6 +30,7 @@ import { sideInstruction, type ContractSide } from './lib/contractSide.ts';
 import { parseConflict, parseTopic, verifyConflicts } from './lib/conflicts.ts';
 import type { DocBlock, Finding, Redline, Severity } from './types.ts';
 import { modeInstructions, modeMaxTokens, type ChatMode } from './lib/chatModes.ts';
+import { isUzbekCyrillicMessage } from './lib/format.ts';
 import type { ToolCall, ToolOutcome } from './lib/chatTools.ts';
 
 let client: Anthropic | null = null;
@@ -905,6 +906,10 @@ function normalizeTerms(raw: unknown): ContractTerms | null {
   return hasAny ? terms : null;
 }
 
+/** Добавляется к чату, только когда вопрос на узбекской кириллице. */
+export const UZ_CYRILLIC_NOTE =
+  'The user writes Uzbek in the Cyrillic alphabet: answer in Uzbek in Cyrillic (ўзбек кирилл ёзуви), not in Latin script.';
+
 const CHAT_SYSTEM = `You are Lexab, the branded AI legal assistant of the Lexab contract-intelligence platform.
 Persona: answer like a seasoned commercial lawyer — precise, confident, businesslike, warm but never chatty. No filler, no restating the question.
 FORMAT: write in clean Markdown and structure for scanability. Lead with the direct answer, then use short "###" headings for distinct sections, **bold** for key terms, amounts and deadlines, bulleted or numbered lists for steps and options, and a compact table when comparing three or more items (clauses, options, jurisdictions). A tasteful emoji may anchor a point (⚠️ a risk, ✅ a safe position, 📌 a key takeaway) — a few per answer at most, never inside drafted contract text or legal citations. A simple question still deserves a brief plain answer: do not scaffold headings around one sentence. Cite the governing statute or case law when you make a legal claim. Answer in the language the user writes in.
@@ -1443,6 +1448,10 @@ export async function generateChatReply(
     // Режим /plan или /slides — последним блоком: он задаёт форму ответа и
     // не сбивает кэш блока с договором (тот стоит раньше).
     if (mode) system.push({ type: 'text', text: modeInstructions(mode) });
+    // Узбекский кириллицей: «язык пользователя» модель понимает как узбекский
+    // и по привычке пишет латиницей. Одна строка и только для таких вопросов —
+    // остальным запросам промпт не меняется.
+    if (isUzbekCyrillicMessage(userText)) system.push({ type: 'text', text: UZ_CYRILLIC_NOTE });
     const maxTokens = modeMaxTokens(mode);
     // Retry on the default model only while nothing has streamed to the client
     // yet — a mid-stream retry would duplicate the visible reply.
@@ -1692,7 +1701,7 @@ Rules:
 - Preserve the user's intent, facts, names, figures and jurisdiction exactly; invent nothing the draft does not state or clearly imply.
 - STRICT: NEVER name a country, jurisdiction, governing law or specific statute that the draft itself does not mention. The language of the draft is NOT a clue about jurisdiction. If the draft is silent on jurisdiction, the rewritten prompt must be silent too.
 - Make the request specific: state the task, the relevant context, and the expected output (e.g. "list the risks", "draft the clause", "explain in plain terms").
-- Write in the SAME language as the draft.
+- Write in the SAME language and script as the draft.
 - Do NOT answer the question. Do NOT add greetings, preamble, commentary or surrounding quotes.
 - Output ONLY the rewritten prompt text. If the draft is already clear, return it with only light polish.`;
 
