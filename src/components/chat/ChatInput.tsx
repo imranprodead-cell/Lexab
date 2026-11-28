@@ -9,6 +9,7 @@ import { useI18n } from '@/i18n/I18nProvider';
 import { useUIStore } from '@/store/useUIStore';
 import { COMMANDS } from '@/data/seed';
 import { ATTACH_ACCEPT } from '@/lib/docFormats';
+import { findSlashToken, removeSlashToken, type SlashToken } from '@/lib/slashToken';
 import type { Command } from '@/types/domain';
 import { SlashMenu } from './SlashMenu';
 import { AttachmentChip, type ComposerAttachment } from './Attachments';
@@ -91,6 +92,8 @@ export function ChatInput({ compact = false, onAnalyze, onSend, onFiles, onCloud
   const [value, setValue] = useState(() => loadDraft(draftKey));
   const [slashOpen, setSlashOpen] = useState(false);
   const [slashIndex, setSlashIndex] = useState(0);
+  /** Слово-команда «/…» под курсором (в тексте без плашки) — меню фильтрует по нему. */
+  const [slashToken, setSlashToken] = useState<SlashToken | null>(null);
   const [improving, setImproving] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -131,7 +134,10 @@ export function ChatInput({ compact = false, onAnalyze, onSend, onFiles, onCloud
     (next: string) => {
       setValue(next);
       saveDraft(draftKey, next);
-      setSlashOpen(next.startsWith('/') && !next.includes(' '));
+      // Программная запись (✦, диктовка, «Обсудить в чате») меню не открывает;
+      // при печати его открывает onType по слову под курсором.
+      setSlashOpen(false);
+      setSlashToken(null);
       setSlashIndex(0);
       // Высоту меряет layout-эффект на [value] — здесь замер был бы по
       // СТАРОМУ DOM (React 18 батчит setValue в программных путях).
@@ -194,9 +200,9 @@ export function ChatInput({ compact = false, onAnalyze, onSend, onFiles, onCloud
   };
 
   const filtered = useMemo<Command[]>(() => {
-    const q = value.toLowerCase();
-    return COMMANDS.filter((c) => c.cmd.startsWith(q));
-  }, [value]);
+    if (!slashToken) return [];
+    return COMMANDS.filter((c) => c.cmd.startsWith(slashToken.query));
+  }, [slashToken]);
 
   // Выбранная команда видна плашкой, а не текстом «/draft »: в value она
   // остаётся префиксом, поэтому отправка, черновик, ✦ и диктовка не меняются.
@@ -206,6 +212,17 @@ export function ChatInput({ compact = false, onAnalyze, onSend, onFiles, onCloud
 
   const updateValue = (next: string) => {
     applyValue(next);
+  };
+
+  /** Печать в поле: «/» в начале слова (в начале поля, после пробела или
+   *  переноса строки) открывает меню команд, даже если текст уже написан. */
+  const onType = (text: string, caret: number) => {
+    applyValue(chipPrefix + text);
+    const token = findSlashToken(text, caret);
+    if (token && COMMANDS.some((c) => c.cmd.startsWith(token.query))) {
+      setSlashToken(token);
+      setSlashOpen(true);
+    }
   };
 
   const clearValue = () => {
@@ -223,15 +240,22 @@ export function ChatInput({ compact = false, onAnalyze, onSend, onFiles, onCloud
 
   const pick = (command: Command) => {
     cancelImprove();
+    // Уже написанный текст остаётся — убирается только слово «/…».
+    const rest = slashToken ? removeSlashToken(shownValue, slashToken) : '';
     if (command.cmd === '/analyze') {
-      clearValue();
+      if (rest) updateValue(chipPrefix + rest);
+      else clearValue();
       setSlashOpen(false);
       onAnalyze();
       return;
     }
-    updateValue(`${command.cmd} `);
+    // Команда становится плашкой в начале (прежняя плашка заменяется).
+    updateValue(`${command.cmd} ${rest}`);
     setSlashOpen(false);
-    textareaRef.current?.focus();
+    const ta = textareaRef.current;
+    ta?.focus();
+    // Курсор — в конец текста, после того как React запишет новое значение.
+    requestAnimationFrame(() => ta?.setSelectionRange(rest.length, rest.length));
   };
 
   const submit = () => {
@@ -363,7 +387,7 @@ export function ChatInput({ compact = false, onAnalyze, onSend, onFiles, onCloud
               rows={1}
               value={shownValue}
               placeholder={chip ? '' : (placeholder ?? t('chat.input.placeholder'))}
-              onChange={(e) => updateValue(chipPrefix + e.target.value)}
+              onChange={(e) => onType(e.target.value, e.target.selectionStart ?? e.target.value.length)}
               onKeyDown={onKeyDown}
               onPaste={onPaste}
               aria-label={t('a11y.messageInput')}
