@@ -4,6 +4,7 @@
  *
  * Adding a language = add a column to each entry. No runtime deps.
  */
+import { getUzScript, uzCyrillicReady, uzDisplay, type UzScript } from './uzScript';
 
 export type Language = 'en' | 'ru' | 'ar' | 'de' | 'kk' | 'uz';
 
@@ -16,6 +17,30 @@ export const LANGUAGES: { code: Language; label: string; short: string; dir?: 'r
   { code: 'kk', label: 'Қазақша', short: 'KK' },
   { code: 'uz', label: 'Oʻzbekcha', short: 'UZ' },
 ];
+
+/** Пункты выбора языка в меню: узбекский — двумя пунктами, латиница и
+ *  кириллица (язык один — 'uz', различается только алфавит, см. uzScript.ts). */
+export interface LanguageChoice {
+  id: string;
+  code: Language;
+  script?: UzScript;
+  label: string;
+  short: string;
+}
+
+export const LANGUAGE_CHOICES: LanguageChoice[] = LANGUAGES.flatMap((l): LanguageChoice[] =>
+  l.code === 'uz'
+    ? [
+        { id: 'uz', code: 'uz', script: 'latn', label: 'Oʻzbekcha (lotin)', short: 'UZ' },
+        { id: 'uz-Cyrl', code: 'uz', script: 'cyrl', label: 'Ўзбекча (кирилл)', short: 'ЎЗ' },
+      ]
+    : [{ id: l.code, code: l.code, label: l.label, short: l.short }],
+);
+
+/** Пункт меню, который сейчас выбран. */
+export function isChoiceActive(choice: LanguageChoice, lang: Language, script: UzScript): boolean {
+  return choice.code === lang && (choice.code !== 'uz' || choice.script === script);
+}
 
 const LANGUAGE_CODES = LANGUAGES.map((l) => l.code);
 
@@ -42,6 +67,7 @@ export function pickText(
 ): string {
   // Точный язык, если у записи есть перевод (лендинг переведён на все 6);
   // иначе — прежний фолбэк: русский для ru, английский для остальных.
+  if (lang === 'uz' && entry.uz) return uzDisplay(entry.uz, entry.en);
   return entry[lang] ?? (lang === 'ru' ? entry.ru : entry.en);
 }
 
@@ -67,7 +93,10 @@ export function registerMessages(extra: Dict): void {
 
 /** true, если язык можно рендерить синхронно: ru/en или словарь уже загружен. */
 export function hasExtraLanguage(lang: Language): boolean {
-  return lang === 'ru' || lang === 'en' || EXTRA_DICTS[lang] !== undefined;
+  if (lang === 'ru' || lang === 'en') return true;
+  if (EXTRA_DICTS[lang] === undefined) return false;
+  // Узбекский кириллицей готов, только когда загружен и переводчик.
+  return lang !== 'uz' || getUzScript() !== 'cyrl' || uzCyrillicReady();
 }
 
 /**
@@ -79,7 +108,11 @@ export function resolveMessage(key: string, lang: Language): string | undefined 
   const entry = MESSAGES[key];
   if (!entry) return undefined;
   if (lang === 'ru' || lang === 'en') return entry[lang];
-  return EXTRA_DICTS[lang]?.[key] ?? entry.en;
+  const own = EXTRA_DICTS[lang]?.[key];
+  if (own === undefined) return entry.en;
+  // Узбекский кириллицей — из той же латинской строки (фолбэк на английский
+  // выше не трогаем: английский текст в кириллицу не переводится).
+  return lang === 'uz' ? uzDisplay(own, entry.en) : own;
 }
 
 export const MESSAGES: Dict = {

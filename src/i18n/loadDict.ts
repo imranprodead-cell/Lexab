@@ -1,4 +1,5 @@
 import { hasExtraLanguage, registerExtraLanguage, type Language } from './messages';
+import { getUzScript, registerUzCyrillic, uzCyrillicReady } from './uzScript';
 
 /**
  * Ленивые словари интерфейса: каждый — отдельный чанк Vite (~47-54KB
@@ -13,6 +14,10 @@ const LOADERS: Partial<Record<Language, () => Promise<{ default: Record<string, 
 
 const pending = new Map<Language, Promise<void>>();
 
+/** Узбекский кириллицей: переводчик из латиницы — тоже отдельный чанк. */
+const loadUzCyrillic = (): Promise<void> =>
+  uzCyrillicReady() ? Promise.resolve() : import('./uzCyrillic').then((m) => registerUzCyrillic(m.toUzCyrillic));
+
 /** Гарантирует словарь в реестре; ru/en и уже загруженные — resolve сразу. */
 export function ensureDict(lang: Language): Promise<void> {
   if (hasExtraLanguage(lang)) return Promise.resolve();
@@ -20,8 +25,9 @@ export function ensureDict(lang: Language): Promise<void> {
   if (!loader) return Promise.resolve();
   let p = pending.get(lang);
   if (!p) {
-    p = loader().then(
-      (m) => {
+    const needCyrillic = lang === 'uz' && getUzScript() === 'cyrl';
+    p = Promise.all([loader(), needCyrillic ? loadUzCyrillic() : undefined]).then(
+      ([m]) => {
         registerExtraLanguage(lang, m.default);
         pending.delete(lang);
       },

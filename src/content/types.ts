@@ -15,13 +15,15 @@
  * в RTL и тёмной теме, а полнота языков проверяется обходом данных.
  */
 import type { Language } from '@/i18n/messages';
+import { uzDisplay } from '@/i18n/uzScript';
 
 /** Строка на ВСЕХ шести языках — без необязательных ключей. */
 export type Text6 = Record<Language, string>;
 
-/** Выбрать язык. Фолбэка нет намеренно: тип гарантирует наличие значения. */
+/** Выбрать язык. Фолбэка нет намеренно: тип гарантирует наличие значения.
+ *  Узбекский — в выбранном алфавите (латиница или кириллица). */
 export function text(value: Text6, lang: Language): string {
-  return value[lang];
+  return lang === 'uz' ? uzDisplay(value.uz, value.en) : value[lang];
 }
 
 /** Первый экран: заголовок, подзаголовок, строка тарифа и кнопки. */

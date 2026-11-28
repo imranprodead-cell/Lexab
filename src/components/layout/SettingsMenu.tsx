@@ -4,7 +4,7 @@ import { Icon } from '@/components/icons/Icon';
 import { useDismissable } from '@/hooks/useAsync';
 import { useUIStore, type Theme } from '@/store/useUIStore';
 import { useI18n } from '@/i18n/I18nProvider';
-import { LANGUAGES } from '@/i18n/messages';
+import { isChoiceActive, LANGUAGE_CHOICES } from '@/i18n/messages';
 import { FeedbackModal } from './FeedbackModal';
 import styles from './layout.module.css';
 
@@ -20,7 +20,7 @@ const THEME_OPTIONS: { value: Theme; icon: 'sun' | 'moon' | 'contrast'; labelKey
  */
 export function SettingsMenu() {
   const navigate = useNavigate();
-  const { t, lang, setLang } = useI18n();
+  const { t, lang, uzScript, setLang } = useI18n();
   const theme = useUIStore((s) => s.theme);
   const setTheme = useUIStore((s) => s.setTheme);
 
@@ -113,27 +113,30 @@ export function SettingsMenu() {
           >
             <Icon name="translate" size={16} />
             <span className={styles.settingsItemLabel}>{t('settings.language')}</span>
-            <span className={styles.settingsItemHint}>{lang.toUpperCase()}</span>
+            <span className={styles.settingsItemHint}>{LANGUAGE_CHOICES.find((l) => isChoiceActive(l, lang, uzScript))?.short ?? lang.toUpperCase()}</span>
             <span className={`${styles.settingsChevron} ${langOpen ? styles.settingsChevronOpen : ''}`}>
               <Icon name="chevron" size={14} strokeWidth={2} />
             </span>
           </button>
 
           {langOpen
-            ? LANGUAGES.map((l) => (
-                <button
-                  key={l.code}
-                  type="button"
-                  role="menuitemradio"
-                  aria-checked={lang === l.code}
-                  className={`${styles.settingsSubItem} ${lang === l.code ? styles.settingsSubItemOn : ''}`}
-                  onClick={() => setLang(l.code)}
-                >
-                  <span className={styles.settingsSubShort}>{l.short}</span>
-                  <span className={styles.settingsItemLabel}>{l.label}</span>
-                  {lang === l.code ? <Icon name="check" size={14} color="var(--accent)" strokeWidth={2.4} /> : null}
-                </button>
-              ))
+            ? LANGUAGE_CHOICES.map((l) => {
+                const on = isChoiceActive(l, lang, uzScript);
+                return (
+                  <button
+                    key={l.id}
+                    type="button"
+                    role="menuitemradio"
+                    aria-checked={on}
+                    className={`${styles.settingsSubItem} ${on ? styles.settingsSubItemOn : ''}`}
+                    onClick={() => setLang(l.code, l.script)}
+                  >
+                    <span className={styles.settingsSubShort}>{l.short}</span>
+                    <span className={styles.settingsItemLabel}>{l.label}</span>
+                    {on ? <Icon name="check" size={14} color="var(--accent)" strokeWidth={2.4} /> : null}
+                  </button>
+                );
+              })
             : null}
 
           <button

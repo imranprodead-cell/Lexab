@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Icon } from '@/components/icons/Icon';
 import { useI18n } from '@/i18n/I18nProvider';
-import { LANGUAGES } from '@/i18n/messages';
+import { isChoiceActive, LANGUAGE_CHOICES } from '@/i18n/messages';
 import styles from './languageMenu.module.css';
 
 /**
@@ -15,7 +15,7 @@ import styles from './languageMenu.module.css';
  * мгновенный: удержать элемент в DOM ради 0.18 с ухода того не стоит.
  */
 export function LanguageMenu({ className, showLabel = false }: { className?: string; showLabel?: boolean }) {
-  const { t, lang, setLang } = useI18n();
+  const { t, lang, uzScript, setLang } = useI18n();
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
 
@@ -51,7 +51,7 @@ export function LanguageMenu({ className, showLabel = false }: { className?: str
         <Icon name="translate" size={17} />
         {showLabel ? (
           <span className={styles.triggerLabel}>
-            {LANGUAGES.find((l) => l.code === lang)?.short ?? lang.toUpperCase()}
+            {LANGUAGE_CHOICES.find((l) => isChoiceActive(l, lang, uzScript))?.short ?? lang.toUpperCase()}
           </span>
         ) : null}
       </button>
@@ -60,23 +60,26 @@ export function LanguageMenu({ className, showLabel = false }: { className?: str
           теперь ключевыми кадрами CSS (см. lxlangin в модуле стилей). */}
       {open ? (
         <div className={styles.menu} role="menu" aria-label={t('lang.switch')}>
-          {LANGUAGES.map((l) => (
-            <button
-              key={l.code}
-              type="button"
-              role="menuitemradio"
-              aria-checked={lang === l.code}
-              className={`${styles.item} ${lang === l.code ? styles.itemActive : ''}`}
-              onClick={() => {
-                setLang(l.code);
-                setOpen(false);
-              }}
-            >
-              <span className={styles.itemShort}>{l.short}</span>
-              <span className={styles.itemLabel}>{l.label}</span>
-              {lang === l.code ? <Icon name="check" size={14} className={styles.itemCheck} /> : null}
-            </button>
-          ))}
+          {LANGUAGE_CHOICES.map((l) => {
+            const on = isChoiceActive(l, lang, uzScript);
+            return (
+              <button
+                key={l.id}
+                type="button"
+                role="menuitemradio"
+                aria-checked={on}
+                className={`${styles.item} ${on ? styles.itemActive : ''}`}
+                onClick={() => {
+                  setLang(l.code, l.script);
+                  setOpen(false);
+                }}
+              >
+                <span className={styles.itemShort}>{l.short}</span>
+                <span className={styles.itemLabel}>{l.label}</span>
+                {on ? <Icon name="check" size={14} className={styles.itemCheck} /> : null}
+              </button>
+            );
+          })}
         </div>
       ) : null}
     </div>

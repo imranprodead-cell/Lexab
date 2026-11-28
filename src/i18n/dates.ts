@@ -3,6 +3,8 @@
  * тернарник ru→'ru-RU', иначе 'en-GB' — немецкий/казахский/узбекский
  * пользователи получали английские названия месяцев.
  */
+import { getUzScript } from './uzScript';
+
 const LOCALES: Record<string, string> = {
   ru: 'ru-RU',
   en: 'en-GB',
@@ -13,6 +15,8 @@ const LOCALES: Record<string, string> = {
 };
 
 export function localeFor(lang: string): string {
+  // Узбекский кириллицей — месяцы и «вчера» тоже кириллицей.
+  if (lang === 'uz' && getUzScript() === 'cyrl') return 'uz-Cyrl';
   return LOCALES[lang] ?? 'en-GB';
 }
 

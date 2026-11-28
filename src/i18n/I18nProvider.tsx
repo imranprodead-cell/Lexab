@@ -1,13 +1,14 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { createContext, Fragment, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { hasExtraLanguage, isRtl, loadLang, resolveMessage, type Language } from './messages';
 import { ensureDict } from './loadDict';
+import { getUzScript, setUzScript, type UzScript } from './uzScript';
 
 const STORAGE_KEY = 'lexai.lang';
 
 /** Keep the document's language + text direction in sync (RTL for Arabic). */
 function applyDocumentLang(lang: Language) {
   const root = document.documentElement;
-  root.setAttribute('lang', lang);
+  root.setAttribute('lang', lang === 'uz' && getUzScript() === 'cyrl' ? 'uz-Cyrl' : lang);
   root.setAttribute('dir', isRtl(lang) ? 'rtl' : 'ltr');
 }
 
@@ -15,7 +16,10 @@ type TParams = Record<string, string | number>;
 
 interface I18nValue {
   lang: Language;
-  setLang: (lang: Language) => void;
+  /** Алфавит узбекского интерфейса (для остальных языков не важен). */
+  uzScript: UzScript;
+  /** script — только для узбекского: латиница или кириллица. */
+  setLang: (lang: Language, script?: UzScript) => void;
   t: (key: string, params?: TParams) => string;
 }
 
@@ -28,6 +32,7 @@ function interpolate(template: string, params?: TParams): string {
 
 export function I18nProvider({ children }: { children: ReactNode }) {
   const [lang, setLangState] = useState<Language>(loadLang);
+  const [uzScript, setUzScriptState] = useState<UzScript>(getUzScript);
   // ru/en — сразу true; async-языки — true, если словарь уже в реестре
   // (bootstrap в main.tsx обычно грузит его ДО первого рендера, так что gate
   // ниже почти никогда не срабатывает). После первого true не сбрасывается.
@@ -84,8 +89,13 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     };
   }, [dictReady, lang, dictVersion]);
 
-  const setLang = useCallback((next: Language) => {
+  const setLang = useCallback((next: Language, script?: UzScript) => {
+    // Алфавит запоминаем сразу: от него зависит, готов ли язык (для кириллицы
+    // нужен ещё и переводчик — hasExtraLanguage ниже это учитывает). Пока он
+    // грузится, тексты остаются латиницей, а не пропадают.
+    if (next === 'uz' && script) setUzScript(script);
     const commit = () => {
+      if (next === 'uz' && script) setUzScriptState(script);
       setLangState(next);
       try {
         localStorage.setItem(STORAGE_KEY, next);
@@ -120,14 +130,21 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     // dictVersion намеренно в deps: дозагрузка словаря обязана пересоздать t,
     // иначе consumers не узнают, что resolveMessage отдаёт родные строки.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [lang, dictVersion],
+    [lang, dictVersion, uzScript],
   );
 
-  const value = useMemo<I18nValue>(() => ({ lang, setLang, t }), [lang, setLang, t]);
+  const value = useMemo<I18nValue>(() => ({ lang, uzScript, setLang, t }), [lang, uzScript, setLang, t]);
 
   // Gate только для async-языка без словаря (bootstrap не успел): держим
   // пустоту вместо вспышки EN/RU. dictReady никогда не падает обратно в false.
-  return <I18nContext.Provider value={value}>{dictReady ? children : null}</I18nContext.Provider>;
+  // Смена алфавита при том же языке ('uz') перерисовывает всё дерево заново
+  // (key): тексты, посчитанные заранее с зависимостью только от lang, иначе
+  // остались бы в прежнем алфавите. Переключают его редко, из меню языка.
+  return (
+    <I18nContext.Provider value={value}>
+      {dictReady ? <Fragment key={uzScript}>{children}</Fragment> : null}
+    </I18nContext.Provider>
+  );
 }
 
 export function useI18n(): I18nValue {
