@@ -124,7 +124,7 @@ async function findOrCreateUser(db: Db, profile: GoogleProfile): Promise<UserRow
   const passwordHash = await hashPassword(crypto.randomBytes(32).toString('hex'));
   await db.query(
     `INSERT INTO users (id, email, password_hash, name, initials, firm, jurisdiction, avatar_url, google_sub)
-     VALUES ($1, $2, $3, $4, $5, 'Lexab', 'United Kingdom', $6, $7)`,
+     VALUES ($1, $2, $3, $4, $5, 'Lexab', 'Uzbekistan', $6, $7)`,
     [id, email, passwordHash, name, initialsOf(name), profile.picture ?? null, profile.sub],
   );
   await db.query(`INSERT INTO subscriptions (user_id, plan, status) VALUES ($1, 'Free', 'active')`, [id]);

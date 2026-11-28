@@ -43,6 +43,9 @@ interface Prefs {
   railPinned: boolean;
   theme: Theme;
   country: string; // ISO code, e.g. "GB"
+  /** true — страну выбрал сам пользователь (в селекторе). Без этой отметки
+   *  сохранённая страна считается автоматической и сбрасывается на UZ. */
+  countryChosen?: boolean;
 }
 
 interface UIState extends Prefs {
@@ -68,23 +71,13 @@ interface UIState extends Prefs {
   railOpen: () => boolean;
 }
 
+/** Юрисдикция по умолчанию — Узбекистан (решение владельца 2026-11-28).
+ *  Раньше страна угадывалась по языку браузера: en-US давал США, ru-RU и uz —
+ *  Великобританию, и посетители из Узбекистана видели чужое право. */
+export const DEFAULT_COUNTRY = 'UZ';
+
 /** Countries available in the selector (must match data/countries.ts). */
 const KNOWN_COUNTRIES = ['US', 'GB', 'DE', 'CA', 'KZ', 'UZ', 'AE'];
-
-/** First visit: pick the country from the browser locale (en-US → US, …).
- *  Once the user picks one themselves it persists and this never runs again. */
-function detectCountry(): string {
-  try {
-    const locales = typeof navigator !== 'undefined' ? navigator.languages ?? [navigator.language] : [];
-    for (const locale of locales) {
-      const region = locale.split('-')[1]?.toUpperCase();
-      if (region && KNOWN_COUNTRIES.includes(region)) return region;
-    }
-  } catch {
-    /* default below */
-  }
-  return 'GB';
-}
 
 function loadPrefs(): Prefs {
   const fallback: Prefs = {
@@ -94,7 +87,7 @@ function loadPrefs(): Prefs {
     // Persisted the moment the user toggles it, so their choice sticks.
     railPinned: typeof window !== 'undefined' ? window.innerWidth > 700 : true,
     theme: 'light',
-    country: detectCountry(),
+    country: DEFAULT_COUNTRY,
   };
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -102,6 +95,12 @@ function loadPrefs(): Prefs {
     const prefs = { ...fallback, ...(JSON.parse(raw) as Partial<Prefs>) };
     // Редизайн: прежний фиолетовый дефолт становится графитом темы.
     if (prefs.accent === LEGACY_ACCENT) prefs.accent = ACCENT_DEFAULT;
+    // Страна, сохранённая без выбора пользователя (угаданная по языку браузера
+    // и записанная вместе с темой/панелью), или неизвестный код — сбрасываем.
+    if (!prefs.countryChosen || !KNOWN_COUNTRIES.includes(prefs.country)) {
+      prefs.country = DEFAULT_COUNTRY;
+      prefs.countryChosen = false;
+    }
     return prefs;
   } catch {
     return fallback;
@@ -168,6 +167,7 @@ function snapshot(state: Prefs, override: Partial<Prefs> = {}): Prefs {
     railPinned: state.railPinned,
     theme: state.theme,
     country: state.country,
+    countryChosen: state.countryChosen,
     ...override,
   };
 }
@@ -223,8 +223,8 @@ export const useUIStore = create<UIState>((set, get) => ({
   },
 
   setCountry: (country) => {
-    set({ country });
-    persist(snapshot(get(), { country }));
+    set({ country, countryChosen: true });
+    persist(snapshot(get(), { country, countryChosen: true }));
   },
 
   pushToast: (message, tone = 'default', options = {}) => {

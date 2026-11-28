@@ -183,7 +183,7 @@ export function authRoutes(app: FastifyInstance, db: Db): void {
       await tx.query(
         `INSERT INTO users (id, email, password_hash, name, initials, firm, jurisdiction)
          VALUES ($1, $2, $3, $4, $5, $6, $7)`,
-        [id, email, passwordHash, name, initialsOf(name), 'Lexab', 'United Kingdom'],
+        [id, email, passwordHash, name, initialsOf(name), 'Lexab', 'Uzbekistan'],
       );
       await tx.query(`INSERT INTO subscriptions (user_id, plan, status) VALUES ($1, 'Free', 'active')`, [id]);
       await tx.query(`INSERT INTO user_stats (user_id) VALUES ($1)`, [id]);
