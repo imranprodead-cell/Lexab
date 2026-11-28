@@ -84,18 +84,18 @@ export function resolveMessage(key: string, lang: Language): string | undefined 
 
 export const MESSAGES: Dict = {
   // Navigation
-  'nav.chat': { ru: 'Assistant', en: 'Assistant' },
-  'nav.documents': { ru: 'Vault', en: 'Vault' },
-  'nav.playbooks': { ru: 'Playbooks', en: 'Playbooks' },
-  'nav.contracts': { ru: 'Contracts', en: 'Contracts' },
-  'nav.batch': { ru: 'Batch review', en: 'Batch review' },
-  'nav.signatures': { ru: 'E-signatures', en: 'E-signatures' },
-  'nav.analytics': { ru: 'Analytics', en: 'Analytics' },
-  'nav.settings': { ru: 'Settings', en: 'Settings' },
-  'nav.team': { ru: 'Team', en: 'Team' },
+  'nav.chat': { ru: 'Ассистент', en: 'Assistant' },
+  'nav.documents': { ru: 'Хранилище', en: 'Vault' },
+  'nav.playbooks': { ru: 'Плейбуки', en: 'Playbooks' },
+  'nav.contracts': { ru: 'Контракты', en: 'Contracts' },
+  'nav.batch': { ru: 'Массовый разбор', en: 'Batch review' },
+  'nav.signatures': { ru: 'Электронные подписи', en: 'E-signatures' },
+  'nav.analytics': { ru: 'Аналитика', en: 'Analytics' },
+  'nav.settings': { ru: 'Настройки', en: 'Settings' },
+  'nav.team': { ru: 'Команда', en: 'Team' },
   'nav.api': { ru: 'API', en: 'API' },
   'nav.newReview': { ru: 'Новый обзор', en: 'New review' },
-  'nav.newChat': { ru: 'Create', en: 'Create' },
+  'nav.newChat': { ru: 'Создать', en: 'Create' },
   'brand.proDesc': { ru: 'Лучшие модели и больше возможностей', en: 'The best models and more' },
   'brand.baseDesc': { ru: 'Отлично подходит для повседневных задач', en: 'Great for everyday tasks' },
   'umenu.open': { ru: 'Меню профиля', en: 'Profile menu' },
@@ -120,7 +120,7 @@ export const MESSAGES: Dict = {
   'rail.deletedToast': { ru: 'Чат удалён.', en: 'Chat deleted.' },
 
   // Archive
-  'archive.title': { ru: 'Archive', en: 'Archive' },
+  'archive.title': { ru: 'Архив', en: 'Archive' },
   'archive.sub': { ru: 'Архивированные чаты: верните их в список или удалите насовсем.', en: 'Archived chats: restore them to the sidebar or delete for good.' },
   'archive.emptyTitle': { ru: 'Архив пуст', en: 'Archive is empty' },
   'archive.emptyBody': { ru: 'Архивируйте чаты через меню «⋯» в боковой панели.', en: 'Archive chats via the “⋯” menu in the sidebar.' },
@@ -222,7 +222,7 @@ export const MESSAGES: Dict = {
   'country.selectorAria': { ru: 'Юрисдикция: {name}', en: 'Jurisdiction: {name}' },
 
   // Signatures
-  'sig.title': { ru: 'E-signatures', en: 'E-signatures' },
+  'sig.title': { ru: 'Электронные подписи', en: 'E-signatures' },
   'sig.sub': { ru: 'Отслеживайте документы, отправленные на подпись.', en: 'Track documents sent for signing and their progress.' },
   'sig.col.document': { ru: 'Документ', en: 'Document' },
   'sig.col.status': { ru: 'Статус', en: 'Status' },
@@ -272,7 +272,7 @@ export const MESSAGES: Dict = {
   },
 
   // Analytics
-  'an.title': { ru: 'Analytics', en: 'Analytics' },
+  'an.title': { ru: 'Аналитика', en: 'Analytics' },
   'an.sub': { ru: 'Ваша активность по обзору контрактов за 6 недель.', en: 'Your contract review activity over the last six weeks.' },
   'an.contractsReviewed': { ru: 'Проверок проведено', en: 'Reviews run' },
   'an.avgRisk': { ru: 'Средний риск', en: 'Avg. risk score' },
@@ -309,7 +309,7 @@ export const MESSAGES: Dict = {
   'an.teamLastActive': { ru: 'Последняя активность', en: 'Last active' },
 
   // Team
-  'team.title': { ru: 'Team', en: 'Team' },
+  'team.title': { ru: 'Команда', en: 'Team' },
   'team.sub': { ru: 'Участники рабочего пространства и их роли (план Business).', en: 'Workspace members and their roles (Business plan).' },
   'team.invite': { ru: 'Пригласить участника', en: 'Invite member' },
   'team.inviteSent': { ru: 'Приглашение отправлено.', en: 'Invitation sent.' },
@@ -931,7 +931,7 @@ export const MESSAGES: Dict = {
   'artifact.save': { ru: 'Сохранить', en: 'Save' },
   'artifact.saving': { ru: 'Сохраняю…', en: 'Saving…' },
   'artifact.saved': { ru: 'Сохранено', en: 'Saved' },
-  'artifact.savedToast': { ru: 'Сохранено в Vault → Documents', en: 'Saved to Vault → Documents' },
+  'artifact.savedToast': { ru: 'Сохранено в Хранилище → Документы', en: 'Saved to Vault → Documents' },
   'artifact.saveError': { ru: 'Не удалось сохранить документ', en: 'Could not save the document' },
   'artifact.unsaved': { ru: 'Есть несохранённые правки', en: 'Unsaved changes' },
   'artifact.download': { ru: 'Скачать', en: 'Download' },
@@ -968,7 +968,7 @@ export const MESSAGES: Dict = {
   'common.back': { ru: 'Назад', en: 'Back' },
 
   // Documents
-  'docs.title': { ru: 'Vault', en: 'Vault' },
+  'docs.title': { ru: 'Хранилище', en: 'Vault' },
   'docs.sub': { ru: 'Все загруженные, проверенные и подписанные контракты.', en: 'Every contract you’ve uploaded, analysed, or signed.' },
   'docs.search': { ru: 'Поиск по названию или контрагенту…', en: 'Search by name or counterparty…' },
   'docs.allStatuses': { ru: 'Все статусы', en: 'All statuses' },
@@ -1070,7 +1070,7 @@ export const MESSAGES: Dict = {
   'landing.tg.scan': { ru: 'Наведите камеру на QR-код', en: 'Scan the QR code with your camera' },
 
   // Settings
-  'settings.title': { ru: 'Settings', en: 'Settings' },
+  'settings.title': { ru: 'Настройки', en: 'Settings' },
   'settings.sub': { ru: 'Управляйте профилем и внешним видом Lexab.', en: 'Manage your profile and how Lexab looks.' },
   'settings.plan': { ru: 'Подписка и лимиты', en: 'Plan & limits' },
   'settings.planSub': { ru: 'Ваш тариф и использование за текущий месяц.', en: 'Your plan and this month’s usage.' },
@@ -1255,7 +1255,7 @@ export const MESSAGES: Dict = {
   'side.kind.table': { ru: 'Таблица', en: 'Table' },
   'side.kind.deck': { ru: 'Презентация', en: 'Presentation' },
   'side.openOfficial': { ru: 'Открыть статью на {site}', en: 'Open the provision on {site}' },
-  'vault.tab.documents': { ru: 'Documents', en: 'Documents' },
+  'vault.tab.documents': { ru: 'Документы', en: 'Documents' },
   'vault.sub': { ru: 'Договоры, плейбуки, сроки и массовый разбор — в одном месте', en: 'Contracts, playbooks, deadlines and batch reviews in one place' },
   'docs.filterAll': { ru: 'Все', en: 'All' },
   'docs.counterparty': { ru: 'Контрагент: {name}', en: 'Counterparty: {name}' },
@@ -1911,8 +1911,8 @@ export const MESSAGES: Dict = {
     en: 'Alternative: multipart/form-data with fields {fields}.',
   },
   // Projects (дела юристов): папки с договорами одного клиента/спора
-  'nav.projects': { ru: 'Projects', en: 'Projects' },
-  'projects.title': { ru: 'Projects', en: 'Projects' },
+  'nav.projects': { ru: 'Проекты', en: 'Projects' },
+  'projects.title': { ru: 'Проекты', en: 'Projects' },
   'projects.sub': {
     ru: 'Дела: папки, где договоры одного клиента или спора лежат вместе',
     en: 'Matters: folders that keep the contracts of one client or case together',
