@@ -16,6 +16,33 @@ const GAP = 6;
  *  не хватает места на весь список — он прокручивается внутри меню. */
 const MIN_BELOW = 240;
 
+/** Глотает ближайший click (он придёт следом за этим нажатием): слушатель
+ *  ставится на window, а не в эффект компонента — к моменту click меню уже
+ *  закрыто и эффект снят. Если click так и не пришёл (нажали и увели палец),
+ *  слушатель снимается вскоре после отпускания и следующий клик не трогает
+ *  (запас — на телефоне click приходит чуть позже отпускания пальца). */
+function swallowNextClick() {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const onClick = (e: MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    cleanup();
+  };
+  const onRelease = () => {
+    clearTimeout(timer);
+    timer = setTimeout(cleanup, 400);
+  };
+  function cleanup() {
+    clearTimeout(timer);
+    window.removeEventListener('click', onClick, true);
+    window.removeEventListener('pointerup', onRelease, true);
+    window.removeEventListener('pointercancel', cleanup, true);
+  }
+  window.addEventListener('click', onClick, true);
+  window.addEventListener('pointerup', onRelease, true);
+  window.addEventListener('pointercancel', cleanup, true);
+}
+
 interface Placement {
   down: boolean;
   /** Предел высоты списка стран, когда снизу места меньше, чем на всё меню. */
@@ -95,6 +122,22 @@ export function CountrySelector({ variant = 'topbar', value, onChange, disabled 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
+  // Нажатие мимо открытого меню только закрывает его (это делает
+  // useDismissable) и НЕ срабатывает на том, что под курсором: промах на
+  // миллиметр мимо страны открывал карточку файла под меню. Так ведут себя
+  // меню у Claude и ChatGPT. В шапке меню живёт наведением — там не нужно.
+  useEffect(() => {
+    if (!open || !clickOnly) return;
+    const onPress = (e: PointerEvent) => {
+      const target = e.target as Node;
+      if (ref.current?.contains(target) || layerRef.current?.contains(target)) return;
+      swallowNextClick();
+    };
+    document.addEventListener('pointerdown', onPress, true);
+    return () => document.removeEventListener('pointerdown', onPress, true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, clickOnly]);
+
   // Слой поля формы стоит на месте поля: прокрутка страницы или окна
   // плейбука и смена размера окна закрывают меню (как у календаря).
   useEffect(() => {
@@ -139,10 +182,12 @@ export function CountrySelector({ variant = 'topbar', value, onChange, disabled 
       (c) =>
         c.name.toLowerCase().includes(q) ||
         c.nameEn.toLowerCase().includes(q) ||
+        // Название на языке интерфейса («Oʻzbekiston», «Өзбекстан», «Usbekistan»).
+        countryName(c, lang).toLowerCase().includes(q) ||
         c.law.toLowerCase().includes(q) ||
         c.code.toLowerCase().includes(q),
     );
-  }, [query]);
+  }, [query, lang]);
 
   const pick = (code: string) => {
     if (controlled) {
