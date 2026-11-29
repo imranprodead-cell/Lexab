@@ -521,7 +521,7 @@ export function AuthPage() {
           </nav>
           <div className={`${styles.topBarSide} ${styles.topBarRight}`}>
             <div className={styles.controlsPill}>
-              <LanguageMenu showLabel />
+              <LanguageMenu showLabel mobileAlignStart />
               <span className={styles.controlsDivider} />
               {/* Эталон ThemeToggle.tsx: AnimatePresence mode="wait",
                   rotate -90→0 (exit 90), duration 0.25 easeOut. */}

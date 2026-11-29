@@ -1,7 +1,8 @@
-import { useEffect, useState, type RefObject } from 'react';
+import { useEffect, useRef, useState, type RefObject } from 'react';
 import { motion } from 'motion/react';
 import { EASE } from '@/lib/motion';
 import { useI18n } from '@/i18n/I18nProvider';
+import { pickText } from '@/i18n/messages';
 import { scrollBehavior } from '@/lib/scroll';
 import styles from './telegramWidget.module.css';
 import { MANAGER_TELEGRAM, MANAGER_TELEGRAM_LABEL } from '@/lib/contacts';
@@ -9,6 +10,16 @@ import { MANAGER_TELEGRAM, MANAGER_TELEGRAM_LABEL } from '@/lib/contacts';
 const TELEGRAM_URL = MANAGER_TELEGRAM;
 const WHATSAPP_URL = 'https://wa.me/998336132250';
 const WHATSAPP_PHONE = '+998 33 613 22 50';
+
+/** Подпись кнопки «Связаться» — только телефонный вид дока (см. .contactBtn). */
+const CONTACT_LABEL = {
+  ru: 'Связаться с нами',
+  en: 'Contact us',
+  uz: 'Biz bilan bogʻlanish',
+  kk: 'Бізбен байланысу',
+  de: 'Kontakt aufnehmen',
+  ar: 'تواصل معنا',
+};
 
 /** Paper-plane glyph in the app's stroke-icon style. */
 function PlaneGlyph() {
@@ -103,8 +114,22 @@ export function TelegramWidget({
   scrollRef: RefObject<HTMLDivElement | null>;
   hidden?: boolean;
 }) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const [showTop, setShowTop] = useState(false);
+  /** Телефон: Telegram и WhatsApp спрятаны за одной кнопкой «Связаться» —
+   *  три круга у правого края закрывали текст страницы (аудит 2026-11-29). */
+  const [contactOpen, setContactOpen] = useState(false);
+  const dockRef = useRef<HTMLDivElement>(null);
+
+  // Касание мимо раскрытого меню контактов закрывает его.
+  useEffect(() => {
+    if (!contactOpen) return;
+    const onDown = (e: PointerEvent) => {
+      if (!dockRef.current?.contains(e.target as Node)) setContactOpen(false);
+    };
+    document.addEventListener('pointerdown', onDown);
+    return () => document.removeEventListener('pointerdown', onDown);
+  }, [contactOpen]);
 
   useEffect(() => {
     const el = scrollRef.current;
@@ -116,7 +141,45 @@ export function TelegramWidget({
   }, [scrollRef]);
 
   return (
-    <div className={`${styles.dock} ${hidden ? styles.dockHidden : ''}`}>
+    <div className={`${styles.dock} ${hidden ? styles.dockHidden : ''}`} ref={dockRef}>
+      {/* Телефонный вид: одна кнопка, по нажатию — две ссылки (QR на телефоне
+          бесполезен: человек и так на телефоне). На компьютере скрыта. */}
+      {contactOpen ? (
+        <div className={styles.contactMenu}>
+          <a className={styles.contactLink} href={TELEGRAM_URL} target="_blank" rel="noreferrer noopener">
+            <PlaneGlyph />
+            <span>
+              Telegram
+              <small>{MANAGER_TELEGRAM_LABEL}</small>
+            </span>
+          </a>
+          <a className={styles.contactLink} href={WHATSAPP_URL} target="_blank" rel="noreferrer noopener">
+            <WhatsAppGlyph />
+            <span>
+              WhatsApp
+              <small>{WHATSAPP_PHONE}</small>
+            </span>
+          </a>
+        </div>
+      ) : null}
+      <button
+        type="button"
+        className={`glass ${styles.tgBtn} ${styles.contactBtn}`}
+        aria-expanded={contactOpen}
+        aria-label={pickText(CONTACT_LABEL, lang)}
+        title={pickText(CONTACT_LABEL, lang)}
+        onClick={() => setContactOpen((v) => !v)}
+      >
+        <span className={styles.tgIcon}>
+          {contactOpen ? (
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+              <path d="M6 6l12 12M18 6 6 18" />
+            </svg>
+          ) : (
+            <PlaneGlyph />
+          )}
+        </span>
+      </button>
       <div className={styles.items}>
         <div className={styles.tg}>
           {/* Эталон FloatingContacts.tsx: y:16→0 за 0.5s EASE, delay 1 + i*0.1;

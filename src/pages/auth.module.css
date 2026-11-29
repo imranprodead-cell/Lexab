@@ -1,9 +1,11 @@
 /* ── Sign-in screen: two-column layout (form left, decorative panel right) ── */
 
 .auth {
-  height: 100vh;
-  height: 100dvh; /* mobile browsers: track the real viewport, not the URL-bar one */
+  /* 100% от #root (а он 100dvh): высота в % не растёт от zoom, а vh — растёт. */
+  height: 100%;
   width: 100%;
+  /* Большие мониторы — пропорциональное увеличение (global.css, --site-zoom). */
+  zoom: var(--site-zoom, 1);
   position: relative;
   background: var(--bg);
   /* #root is overflow:hidden, so the landing scrolls inside this element. */
@@ -23,8 +25,9 @@
   margin: 0 auto;
   /* Шапка фиксированная (вне потока) — резервируем её высоту сверху. */
   padding: clamp(112px, 16vh, 152px) 48px 40px;
+  /* Высота экрана в «увеличенных» пикселях: внутри zoom vh тоже растут. */
   min-height: 100vh;
-  min-height: 100dvh;
+  min-height: calc(100dvh / var(--site-zoom, 1));
 }
 
 /* ── Left column ─────────────────────────────────────────────────────────── */
@@ -754,8 +757,37 @@
 }
 
 @media (max-width: 640px) {
-  /* The small-screen banner keeps only the nav pill and the controls. */
+  /* Телефон (аудит 2026-11-29): названия разделов в шапке обрезались
+     («Для к…»), а кнопки «Начать» не было. Теперь в шапке логотип, язык, тема
+     и «Начать бесплатно»; разделы — прокруткой страницы. Логотип в первом
+     экране прячем, чтобы он не повторялся. */
+  .topBarInner {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .topBarSide:first-child {
+    display: flex;
+  }
+  .bannerBrandSub {
+    display: none;
+  }
+  .navPill {
+    display: none;
+  }
+  .brand {
+    display: none;
+  }
+  .topBarRight {
+    gap: 4px;
+  }
   .headerCta {
+    padding: 10px 14px;
+    font-size: 13px;
+  }
+}
+
+/* Совсем узкие телефоны: имя рядом со знаком не помещается вместе с кнопкой. */
+@media (max-width: 374px) {
+  .bannerBrandText {
     display: none;
   }
 }
@@ -923,7 +955,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 100vh;
+  min-height: 100%;
 }
 .finishInner {
   display: flex;

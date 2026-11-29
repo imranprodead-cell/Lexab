@@ -68,7 +68,10 @@
 }
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .menu {
-    background: var(--glass-bg);
+    /* Плотная подложка, а не стекло --glass-bg 55 %: меню живёт внутри шапки
+       со своим backdrop-filter, а вложенное размытие браузер не рисует —
+       сквозь меню читался текст страницы (аудит телефонов 2026-11-29). */
+    background: var(--panel);
     -webkit-backdrop-filter: blur(20px) saturate(1.2);
     backdrop-filter: blur(20px) saturate(1.2);
   }
@@ -147,4 +150,13 @@
   font-size: 12.5px;
   font-weight: 600;
   letter-spacing: 0.02em;
+}
+
+/* Телефон: меню открывается вправо от кнопки (см. mobileAlignStart). */
+@media (max-width: 640px) {
+  .menuMobileStart {
+    right: auto;
+    left: 0;
+    transform-origin: top left;
+  }
 }

@@ -262,3 +262,12 @@
     margin-inline-end: auto;
   }
 }
+
+/* Сенсорные экраны (аудит телефонов 2026-11-29): зона нажатия ссылок подвала
+   была 19 px в высоту — теперь не меньше 34 px. */
+@media (pointer: coarse) {
+  .footerLink {
+    display: inline-block;
+    padding: 7px 0;
+  }
+}

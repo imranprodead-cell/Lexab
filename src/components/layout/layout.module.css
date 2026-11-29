@@ -708,7 +708,13 @@
     color: var(--dim);
     cursor: pointer;
     box-shadow: 0 4px 14px -4px rgba(0, 0, 0, 0.18), 0 1px 3px rgba(0, 0, 0, 0.08);
-    transition: background var(--dur-fast), color var(--dur-fast), box-shadow var(--dur-fast);
+    transition: background var(--dur-fast), color var(--dur-fast), box-shadow var(--dur-fast),
+      inset-inline-start 0.3s var(--ease);
+  }
+  /* Меню открыто: кнопка-крестик справа от панели (280px + отступ 14px), а не
+     поверх логотипа; на совсем узких экранах — у правого края. */
+  .mobileToggleOpen {
+    inset-inline-start: min(294px, calc(100% - 58px));
   }
   .mobileToggle:hover,
   .mobileToggle:active {

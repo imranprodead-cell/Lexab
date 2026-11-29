@@ -265,8 +265,83 @@ body,
 html {
   scroll-behavior: smooth;
   scroll-padding-top: 96px;
-  /* reserve the scrollbar track so its appearance never shifts the layout */
-  scrollbar-gutter: stable;
+  /* scrollbar-gutter: stable здесь УБРАН (2026-11-29): окно сайта само не
+     прокручивается (#root overflow:hidden), а в Windows зарезервированное место
+     рисовалось пустой светлой полосой во всю высоту справа (замечание владельца,
+     монитор 27″). На Mac полосы накладные, поэтому раньше этого не было видно. */
+}
+
+/* Полосы прокрутки везде тонкие и на прозрачной дорожке: в Windows обычная
+   полоса широкая и с белым фоном — у краёв страниц и колонок появлялись
+   светлые полоски. Классы, которые прячут полосу (scrollbar-width: none),
+   сильнее этого правила и продолжают её прятать. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--text) 22%, transparent) transparent;
+}
+
+/* iPhone и iPad сами приближают страницу, если нажать на поле ввода со шрифтом
+   меньше 16 px (поле чата было 15 px, поиск — 14 px): страницу потом
+   приходится отдалять пальцами (аудит телефонов 2026-11-29). Правило только
+   для iOS/iPadOS — -webkit-touch-callout есть лишь там; на компьютере и
+   Android размеры полей не меняются. */
+@supports (-webkit-touch-callout: none) {
+  input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']),
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
+}
+
+/* Большие мониторы: главная и страницы-разделы увеличиваются пропорционально,
+   чтобы выглядеть как на ноутбуке (решение владельца 2026-11-29: на 27″ всё
+   было мелким и прижатым к центру, на MacBook 13″ — как надо). Шаг выбирается
+   так, чтобы «видимый» экран оставался не меньше ~1440×880 — как у MacBook.
+   Применяется через zoom на контейнерах страниц (auth.module.css .auth,
+   publicPage.module.css .page). Высоты там заданы в % от #root, а не в vh:
+   vh внутри увеличенного блока тоже увеличиваются и вылезали бы за экран. */
+:root {
+  --site-zoom: 1;
+}
+@media (min-width: 1584px) and (min-height: 968px) {
+  :root {
+    --site-zoom: 1.1;
+  }
+}
+@media (min-width: 1728px) and (min-height: 1056px) {
+  :root {
+    --site-zoom: 1.2;
+  }
+}
+@media (min-width: 1872px) and (min-height: 1144px) {
+  :root {
+    --site-zoom: 1.3;
+  }
+}
+@media (min-width: 2016px) and (min-height: 1232px) {
+  :root {
+    --site-zoom: 1.4;
+  }
+}
+@media (min-width: 2160px) and (min-height: 1320px) {
+  :root {
+    --site-zoom: 1.5;
+  }
+}
+@media (min-width: 2376px) and (min-height: 1452px) {
+  :root {
+    --site-zoom: 1.65;
+  }
+}
+@media (min-width: 2592px) and (min-height: 1584px) {
+  :root {
+    --site-zoom: 1.8;
+  }
+}
+@media (min-width: 2880px) and (min-height: 1760px) {
+  :root {
+    --site-zoom: 2;
+  }
 }
 
 body {
@@ -297,7 +372,9 @@ body {
      каждой страницы, включая поле ввода чата, уходил бы под тулбар. */
   height: 100vh;
   height: 100dvh;
-  width: 100vw;
+  /* 100%, а не 100vw: в Windows 100vw включает ширину полосы прокрутки, и
+     корень вылезал за окно на её ширину. */
+  width: 100%;
   overflow: hidden;
 }
 

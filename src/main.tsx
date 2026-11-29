@@ -9,7 +9,20 @@ import './styles/global.css';
 // @/lib/sentry) не конкурирует за сеть/CPU со стартом приложения. Ошибки до
 // инициализации не теряются — мини-буфер ниже доотправляет их после init.
 const sentryDsn = import.meta.env.VITE_SENTRY_DSN as string | undefined;
-if (sentryDsn) {
+// Только настоящие посетители боевого сайта. Локальный сайт (localhost, адрес
+// в домашней сети) и автоматические браузеры (navigator.webdriver: проверки
+// через puppeteer, снимки страниц при сборке) в Sentry не пишут: 29.11.2026
+// тестовые прогоны с подставными ответами сервера засыпали владельца письмами
+// об ошибках, которых на боевом сайте не было.
+const host = window.location.hostname;
+const isLocalHost =
+  host === 'localhost' ||
+  host === '127.0.0.1' ||
+  host === '[::1]' ||
+  host.endsWith('.local') ||
+  /^(10|192\.168)\./.test(host) ||
+  /^172\.(1[6-9]|2\d|3[01])\./.test(host);
+if (sentryDsn && !isLocalHost && !navigator.webdriver) {
   const early: unknown[] = [];
   const onErr = (e: ErrorEvent) => {
     if (early.length < 20) early.push(e.error ?? e.message);

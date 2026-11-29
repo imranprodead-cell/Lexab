@@ -341,7 +341,7 @@ export function ChatInput({ compact = false, onAnalyze, onSend, onFiles, onCloud
         {/* ChatGPT-style two-row pill: the textarea spans the FULL width on
             top (no side gutters squeezing long prompts), the buttons live in
             their own row underneath — attach/cloud left, ✦/mic/send right.
-            Панель эталона (bg-surface + бордер) вместо стекла — см. .inputBar. */}
+            Плашка — «жидкое стекло» (2026-11-29), см. .inputBar. */}
         <div className={styles.inputBar}>
           {/* Фото: на телефоне image/* добавляет в выбор «Снять фото» — договор
               можно сфотографировать постранично прямо отсюда. */}

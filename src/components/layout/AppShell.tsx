@@ -81,13 +81,15 @@ export function AppShell() {
       </a>
       {isMobile ? (
         <button
-          className={styles.mobileToggle}
+          // Открытое меню: кнопка уезжает к краю панели и становится крестиком —
+          // раньше она лежала поверх логотипа в открытом меню (аудит 2026-11-29).
+          className={`${styles.mobileToggle} ${mobileNavOpen ? styles.mobileToggleOpen : ''}`}
           aria-label={t('a11y.menu')}
           aria-expanded={mobileNavOpen}
           aria-controls="app-sidebar"
           onClick={() => setMobileNavOpen(!mobileNavOpen)}
         >
-          <Icon name="menuAlt" size={22} strokeWidth={2.2} />
+          <Icon name={mobileNavOpen ? 'x' : 'menuAlt'} size={22} strokeWidth={2.2} />
         </button>
       ) : null}
       {isMobile && mobileNavOpen ? <div className={styles.scrim} onClick={() => setMobileNavOpen(false)} /> : null}

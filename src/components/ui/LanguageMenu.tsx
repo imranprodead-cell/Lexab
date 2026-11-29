@@ -14,7 +14,17 @@ import styles from './languageMenu.module.css';
  * Появление меню делает CSS-анимация (та же кривая 0.18s ease-out), уход —
  * мгновенный: удержать элемент в DOM ради 0.18 с ухода того не стоит.
  */
-export function LanguageMenu({ className, showLabel = false }: { className?: string; showLabel?: boolean }) {
+export function LanguageMenu({
+  className,
+  showLabel = false,
+  mobileAlignStart = false,
+}: {
+  className?: string;
+  showLabel?: boolean;
+  /** На телефоне меню открывается вправо от кнопки: в шапке главной кнопка
+   *  стоит слева, и меню, выровненное по правому краю, уходило за экран. */
+  mobileAlignStart?: boolean;
+}) {
   const { t, lang, uzScript, setLang } = useI18n();
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -59,7 +69,11 @@ export function LanguageMenu({ className, showLabel = false }: { className?: str
       {/* Эталон LanguageSwitcher.tsx: scale .96 / y -4, 0.18s easeOut —
           теперь ключевыми кадрами CSS (см. lxlangin в модуле стилей). */}
       {open ? (
-        <div className={styles.menu} role="menu" aria-label={t('lang.switch')}>
+        <div
+          className={`${styles.menu} ${mobileAlignStart ? styles.menuMobileStart : ''}`}
+          role="menu"
+          aria-label={t('lang.switch')}
+        >
           {LANGUAGE_CHOICES.map((l) => {
             const on = isChoiceActive(l, lang, uzScript);
             return (

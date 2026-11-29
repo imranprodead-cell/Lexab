@@ -22,8 +22,10 @@
  * при такой поломке нет.
  */
 .page {
-  height: 100vh;
-  height: 100dvh;
+  /* 100% от #root (а он 100dvh): высота в % не растёт от zoom, а vh — растёт. */
+  height: 100%;
+  /* Большие мониторы — пропорциональное увеличение (global.css, --site-zoom). */
+  zoom: var(--site-zoom, 1);
   overflow-y: auto;
   overflow-x: hidden;
   background: var(--bg);
