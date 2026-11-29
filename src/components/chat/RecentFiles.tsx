@@ -177,6 +177,7 @@ export function RecentFiles({ delay = 0.34 }: { delay?: number }) {
                   <li key={it.id}>
                     <FileCard
                       variant="compact"
+                      glass
                       kindOf={it.kindOf}
                       title={it.name}
                       paperTitle={stripExt(it.name)}

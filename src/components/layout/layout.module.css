@@ -709,12 +709,13 @@
     cursor: pointer;
     box-shadow: 0 4px 14px -4px rgba(0, 0, 0, 0.18), 0 1px 3px rgba(0, 0, 0, 0.08);
     transition: background var(--dur-fast), color var(--dur-fast), box-shadow var(--dur-fast),
-      inset-inline-start 0.3s var(--ease);
+      opacity var(--dur-fast);
   }
-  /* Меню открыто: кнопка-крестик справа от панели (280px + отступ 14px), а не
-     поверх логотипа; на совсем узких экранах — у правого края. */
+  /* Меню открыто: кнопки нет — закрывают значок панели в меню и затемнение. */
   .mobileToggleOpen {
-    inset-inline-start: min(294px, calc(100% - 58px));
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
   }
   .mobileToggle:hover,
   .mobileToggle:active {

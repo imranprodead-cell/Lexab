@@ -32,15 +32,18 @@ interface FileCardProps {
   /** Кнопки поверх фона справа сверху (видны при наведении). */
   actions?: ReactNode;
   variant: 'compact' | 'gallery';
+  /** «Жидкое стекло» для рамки карточки — «Недавние файлы» в чате
+   *  (решение владельца 2026-11-29); в Хранилище карточки прежние. */
+  glass?: boolean;
   onOpen: () => void;
 }
 
-export function FileCard({ kindOf, title, paperTitle, paperMeta, preview, sub, aside, actions, variant, onOpen }: FileCardProps) {
+export function FileCard({ kindOf, title, paperTitle, paperMeta, preview, sub, aside, actions, variant, glass, onOpen }: FileCardProps) {
   const kind = fileKind(kindOf);
   const head = preview?.title || paperTitle;
   const paragraphs = preview?.text ? preview.text.split('\n').filter(Boolean) : [];
   return (
-    <article className={styles.card} data-kind={kind} data-variant={variant}>
+    <article className={styles.card} data-kind={kind} data-variant={variant} data-glass={glass ? 'true' : undefined}>
       <div className={styles.stage} aria-hidden="true">
         <div className={styles.sheetBack} />
         <div className={styles.paper}>

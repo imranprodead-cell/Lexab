@@ -81,15 +81,16 @@ export function AppShell() {
       </a>
       {isMobile ? (
         <button
-          // Открытое меню: кнопка уезжает к краю панели и становится крестиком —
-          // раньше она лежала поверх логотипа в открытом меню (аудит 2026-11-29).
+          // Открытое меню: кнопка прячется — закрывают значок панели в самом меню
+          // и касание по затемнению (решение владельца 2026-11-29; раньше кнопка
+          // лежала поверх логотипа, крестик сбоку владельцу не понравился).
           className={`${styles.mobileToggle} ${mobileNavOpen ? styles.mobileToggleOpen : ''}`}
           aria-label={t('a11y.menu')}
           aria-expanded={mobileNavOpen}
           aria-controls="app-sidebar"
           onClick={() => setMobileNavOpen(!mobileNavOpen)}
         >
-          <Icon name={mobileNavOpen ? 'x' : 'menuAlt'} size={22} strokeWidth={2.2} />
+          <Icon name="menuAlt" size={22} strokeWidth={2.2} />
         </button>
       ) : null}
       {isMobile && mobileNavOpen ? <div className={styles.scrim} onClick={() => setMobileNavOpen(false)} /> : null}
