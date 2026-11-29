@@ -27,6 +27,28 @@ import {
 
 const SCRIPTS = path.dirname(fileURLToPath(import.meta.url));
 
+
+/**
+ * Ждём, пока поднимется serve-static. Раньше ждали 5 с (100 × 50 мс), и на
+ * загруженной машине GitHub Actions тест изредка падал «сервер не поднялся»
+ * при полностью исправном коде (29.11.2026: тот же коммит в main прошёл, в
+ * соседней ветке — нет). Теперь до 15 с — укладывается в 20 с таймаута хука;
+ * если сервер упал сам, ошибка говорит об этом сразу и с кодом выхода.
+ */
+async function waitForServer(base, child) {
+  const deadline = Date.now() + 15_000;
+  while (Date.now() < deadline) {
+    if (child.exitCode !== null) throw new Error(`сервер завершился с кодом ${child.exitCode}`);
+    try {
+      await fetch(`${base}/healthz`);
+      return;
+    } catch {
+      await new Promise((r) => setTimeout(r, 100));
+    }
+  }
+  throw new Error('сервер не поднялся за 15 с');
+}
+
 describe('коды доступа', () => {
   it('разбирает список, чистит пробелы и повторы', () => {
     expect(parseCodes(' invest-2026 , grant ,, invest-2026 ')).toEqual(['invest-2026', 'grant']);
@@ -173,15 +195,7 @@ describe('живой сервер', () => {
       stdio: 'ignore',
     });
 
-    for (let i = 0; i < 100; i++) {
-      try {
-        await fetch(`${BASE}/healthz`);
-        return;
-      } catch {
-        await new Promise((r) => setTimeout(r, 50));
-      }
-    }
-    throw new Error('сервер не поднялся');
+    await waitForServer(BASE, child);
   }, 20_000);
 
   afterAll(async () => {
@@ -273,15 +287,7 @@ describe('открытый сайт: коды ответа для поисков
       stdio: 'ignore',
     });
 
-    for (let i = 0; i < 100; i++) {
-      try {
-        await fetch(`${BASE}/healthz`);
-        return;
-      } catch {
-        await new Promise((r) => setTimeout(r, 50));
-      }
-    }
-    throw new Error('сервер не поднялся');
+    await waitForServer(BASE, child);
   }, 20_000);
 
   afterAll(async () => {
